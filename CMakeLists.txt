@@ -115,7 +115,7 @@ option(INSTALL_EXAMPLES "Install example files" ON)
 
 option(FUTURE "Include ABI-breaking changes CONSIDERED for the next major release" OFF)
 option(CXX_NEXT "Build with next C++ standard version" OFF)
-option(BUILD_GUI "Build QPDF Squeeze Qt6 desktop GUI" ON)
+option(BUILD_GUI "Build QPDF Squeeze Qt6 desktop GUI" OFF)
 
 # *** END OPTIONS ***
 

@@ -45,7 +45,7 @@ cmake --build build --target qpdf-squeeze qpdf-squeeze-test
 .\build\qpdf-squeeze\qpdf-squeeze-test.exe
 ```
 
-To disable the GUI and build upstream `qpdf` CLI/library only, pass `-DBUILD_GUI=OFF`.
+Pass `-DBUILD_GUI=ON` to build **QPDF Squeeze** alongside `libqpdf` (default is `OFF` so upstream `qpdf` CLI/library builds without Qt 6 stay unaffected).
 
 ## Automated Releases (Windows & Linux)
 

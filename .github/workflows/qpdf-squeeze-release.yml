@@ -2,6 +2,8 @@ name: QPDF Squeeze Build & Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -34,10 +36,12 @@ jobs:
 
       - name: Build
         run: |
-          cmake --build build --target qpdf-squeeze qpdf-squeeze-test -j$(nproc)
+          cmake --build build --target qpdf-squeeze qpdf-squeeze-test qpdf-squeeze-gui-test -j$(nproc)
 
-      - name: Test compression engine
-        run: ./build/qpdf-squeeze/qpdf-squeeze-test
+      - name: Test compression engine & quick GUI
+        run: |
+          ./build/qpdf-squeeze/qpdf-squeeze-test
+          ./build/qpdf-squeeze/qpdf-squeeze-gui-test
 
       - name: Package Linux bundle
         run: |
