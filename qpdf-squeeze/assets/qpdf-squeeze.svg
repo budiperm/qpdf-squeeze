@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 QPDF Squeeze Contributors -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+    <linearGradient id="pageGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded squircle background -->
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#bgGrad)"/>
+
+  <!-- Subtle top highlight ring -->
+  <rect x="16" y="16" width="224" height="224" rx="48" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+
+  <!-- Centered document sheet (x=77..179, center=128) with folded top-right corner -->
+  <path d="M91 52 H151 L179 80 V192 C179 199.7 172.7 206 165 206 H91 C83.3 206 77 199.7 77 192 V66 C77 58.3 83.3 52 91 52 Z"
+        fill="url(#pageGrad)"/>
+  <path d="M151 52 V72 C151 76.4 154.6 80 159 80 H179 Z" fill="#BFDBFE"/>
+
+  <!-- PDF pill badge centered on document -->
+  <rect x="93" y="96" width="70" height="30" rx="8" fill="#EF4444"/>
+  <text x="128" y="117" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="18" fill="#FFFFFF" letter-spacing="1">PDF</text>
+
+  <!-- Document content lines -->
+  <rect x="93" y="142" width="70" height="8" rx="4" fill="#93C5FD"/>
+  <rect x="93" y="160" width="54" height="8" rx="4" fill="#BFDBFE"/>
+  <rect x="93" y="178" width="42" height="8" rx="4" fill="#DBEAFE"/>
+
+  <!-- Left inward squeeze arrow (symmetric) -->
+  <path d="M30 128 H58 M48 112 L64 128 L48 144"
+        fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right inward squeeze arrow (symmetric) -->
+  <path d="M226 128 H198 M208 112 L192 128 L208 144"
+        fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

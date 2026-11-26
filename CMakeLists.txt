@@ -115,6 +115,7 @@ option(INSTALL_EXAMPLES "Install example files" ON)
 
 option(FUTURE "Include ABI-breaking changes CONSIDERED for the next major release" OFF)
 option(CXX_NEXT "Build with next C++ standard version" OFF)
+option(BUILD_GUI "Build QPDF Squeeze Qt6 desktop GUI" ON)
 
 # *** END OPTIONS ***
 
@@ -394,6 +395,9 @@ add_subdirectory(examples)
 add_subdirectory(zlib-flate)
 add_subdirectory(manual)
 add_subdirectory(fuzz)
+if(BUILD_GUI)
+  add_subdirectory(qpdf-squeeze)
+endif()
 
 # We don't need to show everything -- just the things that we really
 # need to be sure are right or that are turned on or off with complex

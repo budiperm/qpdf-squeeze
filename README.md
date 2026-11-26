@@ -1,3 +1,5 @@
+> **Fork Notice:** This repository is a fork of [qpdf](https://github.com/qpdf/qpdf) that adds **QPDF Squeeze**, a cross-platform Qt 6 desktop GUI PDF compressor for Windows and Linux. See [README-qpdf-squeeze.md](README-qpdf-squeeze.md) for usage, build instructions, and open-source license details.
+
 [![qpdf](logo/qpdf.svg)](https://qpdf.sourceforge.io)
 
 [![qpdf Build](https://github.com/qpdf/qpdf/workflows/QPDF%20Build/badge.svg)](https://github.com/qpdf/qpdf/actions)

@@ -1,0 +1,160 @@
+name: QPDF Squeeze Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Linux (x86_64)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake ninja-build g++ pkg-config \
+            zlib1g-dev libjpeg-turbo8-dev libssl-dev \
+            qt6-base-dev qt6-base-dev-tools
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_STATIC_LIBS=OFF \
+            -DBUILD_GUI=ON
+
+      - name: Build
+        run: |
+          cmake --build build --target qpdf-squeeze qpdf-squeeze-test -j$(nproc)
+
+      - name: Test compression engine
+        run: ./build/qpdf-squeeze/qpdf-squeeze-test
+
+      - name: Package Linux bundle
+        run: |
+          mkdir -p dist/qpdf-squeeze-linux-x86_64/bin dist/qpdf-squeeze-linux-x86_64/lib dist/qpdf-squeeze-linux-x86_64/share
+          cp build/qpdf-squeeze/qpdf-squeeze dist/qpdf-squeeze-linux-x86_64/bin/
+          cp -P build/libqpdf/libqpdf.so* dist/qpdf-squeeze-linux-x86_64/lib/
+          cp qpdf-squeeze/assets/qpdf-squeeze.png qpdf-squeeze/assets/qpdf-squeeze.desktop dist/qpdf-squeeze-linux-x86_64/share/
+          cp LICENSE.txt NOTICE.md README-qpdf-squeeze.md dist/qpdf-squeeze-linux-x86_64/
+          cat <<'EOF' > dist/qpdf-squeeze-linux-x86_64/qpdf-squeeze.sh
+          #!/usr/bin/env bash
+          DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          export LD_LIBRARY_PATH="${DIR}/lib:${LD_LIBRARY_PATH:-}"
+          exec "${DIR}/bin/qpdf-squeeze" "$@"
+          EOF
+          cat <<'EOF' > dist/qpdf-squeeze-linux-x86_64/install-context-menu.sh
+          #!/usr/bin/env bash
+          DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          exec "${DIR}/qpdf-squeeze.sh" --install-context-menu
+          EOF
+          cat <<'EOF' > dist/qpdf-squeeze-linux-x86_64/uninstall-context-menu.sh
+          #!/usr/bin/env bash
+          DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          exec "${DIR}/qpdf-squeeze.sh" --uninstall-context-menu
+          EOF
+          chmod +x dist/qpdf-squeeze-linux-x86_64/*.sh
+          tar -czf qpdf-squeeze-linux-x86_64.tar.gz -C dist qpdf-squeeze-linux-x86_64
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qpdf-squeeze-linux-x86_64
+          path: qpdf-squeeze-linux-x86_64.tar.gz
+
+  build-windows:
+    name: Build Windows (x64)
+    runs-on: windows-2022
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.0'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2022_64'
+
+      - name: Setup MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install zlib and libjpeg-turbo via vcpkg
+        run: |
+          vcpkg install zlib:x64-windows libjpeg-turbo:x64-windows
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DBUILD_STATIC_LIBS=OFF `
+            -DBUILD_GUI=ON `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DCMAKE_PREFIX_PATH="$env:Qt6_DIR"
+
+      - name: Build
+        run: |
+          cmake --build build --target qpdf-squeeze qpdf-squeeze-test
+
+      - name: Stage Windows bundle & run unit test
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/qpdf-squeeze-windows-x64 | Out-Null
+          Copy-Item build/qpdf-squeeze/qpdf-squeeze.exe dist/qpdf-squeeze-windows-x64/
+          Copy-Item build/libqpdf/*.dll dist/qpdf-squeeze-windows-x64/
+          Copy-Item "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/*.dll" dist/qpdf-squeeze-windows-x64/
+          Copy-Item LICENSE.txt, NOTICE.md, README-qpdf-squeeze.md dist/qpdf-squeeze-windows-x64/
+          Copy-Item build/qpdf-squeeze/qpdf-squeeze-test.exe dist/qpdf-squeeze-windows-x64/
+          & dist/qpdf-squeeze-windows-x64/qpdf-squeeze-test.exe
+          Remove-Item dist/qpdf-squeeze-windows-x64/qpdf-squeeze-test.exe
+          windeployqt --release --no-translations dist/qpdf-squeeze-windows-x64/qpdf-squeeze.exe
+          @"
+          @echo off
+          "%~dp0qpdf-squeeze.exe" --install-context-menu
+          echo.
+          echo Right-click context menu installed for current user.
+          pause
+          "@ | Set-Content -Encoding ASCII dist/qpdf-squeeze-windows-x64/install-context-menu.bat
+          @"
+          @echo off
+          "%~dp0qpdf-squeeze.exe" --uninstall-context-menu
+          echo.
+          echo Right-click context menu removed.
+          pause
+          "@ | Set-Content -Encoding ASCII dist/qpdf-squeeze-windows-x64/uninstall-context-menu.bat
+          Compress-Archive -Path dist/qpdf-squeeze-windows-x64 -DestinationPath qpdf-squeeze-windows-x64.zip
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qpdf-squeeze-windows-x64
+          path: qpdf-squeeze-windows-x64.zip
+
+  release:
+    name: Create GitHub Release
+    needs: [build-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/qpdf-squeeze-linux-x86_64.tar.gz
+            release-assets/qpdf-squeeze-windows-x64.zip
+          generate_release_notes: true

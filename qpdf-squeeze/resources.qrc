@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/icons">
+    <file alias="qpdf-squeeze.png">assets/qpdf-squeeze.png</file>
+  </qresource>
+</RCC>

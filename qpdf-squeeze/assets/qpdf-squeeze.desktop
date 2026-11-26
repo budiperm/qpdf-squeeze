@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=QPDF Squeeze
+GenericName=PDF Compressor
+Comment=Lossless and resolution-aware PDF compression powered by qpdf
+Exec=qpdf-squeeze %F
+Icon=qpdf-squeeze
+Terminal=false
+Categories=Office;Utility;
+MimeType=application/pdf;
