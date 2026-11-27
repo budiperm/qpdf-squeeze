@@ -10,6 +10,7 @@ on:
   pull_request:
 jobs:
   Fuzzing:
+    if: github.repository == 'qpdf/qpdf'
     runs-on: ubuntu-latest
     steps:
     - name: Build Fuzzers
